@@ -1,0 +1,2839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LumiCue</title>
+    <style>
+      :root {
+        --lumi-50: #f4f2fa;
+        --lumi-100: #b3afe2;
+        --lumi-200: #8982d0;
+        --lumi-500: #381ab9;
+        --lumi-700: #2b12a0;
+        --lumi-900: #1d0a88;
+        --lumi-violet: #7e1baa;
+        --lumi-rose: #b22071;
+        --success: #1d9e75;
+        --warn: #ba7517;
+        --danger: #a32d2d;
+        --text-primary: #1a0d4d;
+        --text-secondary: #5a5288;
+        --text-tertiary: #8a83b2;
+        --surface: #fafafc;
+        --border: rgba(179, 175, 226, 0.55);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue',
+          Arial, sans-serif;
+        background: var(--surface);
+        color: var(--text-primary);
+        min-height: 100vh;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding-top: 44px;
+      }
+
+      /* Demo role bar */
+      .role-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        background: #1a0d4d;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 8px 16px;
+        z-index: 200;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .role-bar-label {
+        opacity: 0.65;
+        font-weight: 400;
+        letter-spacing: 0.3px;
+      }
+      .role-switch {
+        display: flex;
+        background: rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        padding: 2px;
+      }
+      .role-switch button {
+        background: transparent;
+        border: none;
+        color: white;
+        padding: 6px 14px;
+        font-size: 13px;
+        font-weight: 500;
+        border-radius: 16px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s;
+      }
+      .role-switch button.active {
+        background: var(--lumi-500);
+      }
+
+      .view {
+        display: none;
+        width: 100%;
+        max-width: 560px;
+        min-height: calc(100vh - 44px);
+        padding: 28px 24px 40px;
+        flex-direction: column;
+      }
+      .view.active {
+        display: flex;
+      }
+
+      /* Splash */
+      .splash {
+        background: linear-gradient(
+          160deg,
+          var(--lumi-500) 0%,
+          var(--lumi-900) 100%
+        );
+        color: white;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        cursor: pointer;
+        padding: 40px 24px;
+      }
+      .splash-mark {
+        width: 88px;
+        height: 88px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 28px;
+      }
+      .splash-mark svg {
+        width: 44px;
+        height: 44px;
+        color: white;
+      }
+      .splash-logo {
+        font-size: 52px;
+        font-weight: 300;
+        letter-spacing: -1.5px;
+        margin-bottom: 10px;
+      }
+      .splash-tagline {
+        font-size: 19px;
+        opacity: 0.8;
+        margin-bottom: 40px;
+        font-weight: 300;
+      }
+      .splash-greeting {
+        font-size: 18px;
+        opacity: 0.85;
+        margin-bottom: 14px;
+        font-weight: 300;
+      }
+      .splash-greeting strong {
+        font-weight: 500;
+      }
+      .splash-resident {
+        font-size: 22px;
+        font-weight: 300;
+        opacity: 0.95;
+      }
+      .splash-resident strong {
+        font-weight: 500;
+      }
+      .splash-cta {
+        margin-top: 72px;
+        font-size: 15px;
+        opacity: 0.65;
+        font-weight: 300;
+        letter-spacing: 0.5px;
+      }
+
+      /* Main */
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding: 4px 2px;
+      }
+      .top-bar-left {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .resident-anchor {
+        font-size: 15px;
+        color: var(--text-secondary);
+        letter-spacing: 0.3px;
+      }
+      .role-badge {
+        font-size: 11px;
+        color: var(--lumi-500);
+        letter-spacing: 1.2px;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      .icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        opacity: 0.55;
+        transition: all 0.2s;
+      }
+      .icon-btn:hover {
+        opacity: 1;
+        background: var(--lumi-50);
+      }
+
+      .date-display {
+        text-align: center;
+        padding: 28px 0 36px;
+      }
+      .day-name {
+        font-size: 76px;
+        font-weight: 300;
+        color: var(--lumi-500);
+        letter-spacing: -2.5px;
+        line-height: 0.95;
+      }
+      .date-full {
+        font-size: 22px;
+        color: var(--text-secondary);
+        margin-top: 14px;
+      }
+
+      .spark-card {
+        background: white;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 2px 20px rgba(56, 26, 185, 0.08);
+        border: 1px solid var(--border);
+        margin-bottom: 8px;
+      }
+      .spark-image {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        overflow: hidden;
+        background: var(--lumi-50);
+      }
+      .spark-image img,
+      .spark-image svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+      }
+      .spark-content {
+        padding: 28px 26px 22px;
+      }
+      .spark-label {
+        font-size: 13px;
+        color: var(--lumi-rose);
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+        font-weight: 600;
+      }
+      .spark-prompt {
+        font-size: 20px;
+        line-height: 1.5;
+        color: var(--text-primary);
+        margin-bottom: 26px;
+      }
+
+      .song-button {
+        width: 100%;
+        padding: 16px 18px;
+        background: var(--lumi-50);
+        border: 1.5px solid var(--lumi-100);
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .song-button:hover {
+        background: white;
+        border-color: var(--lumi-500);
+      }
+      .song-button:active {
+        transform: scale(0.99);
+      }
+      .song-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--lumi-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        flex-shrink: 0;
+      }
+      .song-icon svg {
+        width: 22px;
+        height: 22px;
+      }
+      .song-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+      .song-title {
+        font-size: 16px;
+        font-weight: 500;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .song-label {
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .feedback-row {
+        display: none;
+        margin-top: 18px;
+        padding-top: 18px;
+        border-top: 1px solid var(--border);
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .feedback-row.show {
+        display: flex;
+      }
+      .feedback-label {
+        font-size: 14px;
+        color: var(--text-secondary);
+      }
+      .feedback-btns {
+        display: flex;
+        gap: 10px;
+      }
+      .feedback-btn {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: white;
+        border: 1.5px solid var(--lumi-100);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .feedback-btn:hover {
+        border-color: var(--lumi-500);
+      }
+      .feedback-btn.selected-up {
+        background: var(--success);
+        border-color: var(--success);
+        color: white;
+      }
+      .feedback-btn.selected-down {
+        background: var(--warn);
+        border-color: var(--warn);
+        color: white;
+      }
+      .feedback-btn svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .try-again {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 24px auto 0;
+        background: transparent;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 15px;
+        cursor: pointer;
+        padding: 14px 20px;
+        font-family: inherit;
+        transition: color 0.2s;
+      }
+      .try-again:hover {
+        color: var(--lumi-500);
+      }
+      .try-again svg {
+        width: 16px;
+        height: 16px;
+      }
+
+      .preview-notice {
+        display: none;
+        background: var(--lumi-50);
+        border-radius: 12px;
+        padding: 10px 14px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: var(--lumi-700);
+        align-items: center;
+        gap: 8px;
+      }
+      .preview-notice.show {
+        display: flex;
+      }
+      .preview-notice svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+      }
+
+      /* Admin / library shared */
+      .page-header {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 24px;
+        padding-top: 4px;
+      }
+      .page-title {
+        font-size: 22px;
+        font-weight: 500;
+        color: var(--text-primary);
+        flex: 1;
+      }
+
+      .section {
+        margin-bottom: 28px;
+      }
+      .section-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.3px;
+        color: var(--lumi-500);
+        margin-bottom: 10px;
+        font-weight: 600;
+      }
+      .section-description {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+        line-height: 1.5;
+      }
+
+      .field {
+        margin-bottom: 18px;
+      }
+      .field label {
+        display: block;
+        font-size: 15px;
+        font-weight: 500;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+      }
+      .field-hint {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 6px;
+        line-height: 1.45;
+      }
+      .field input[type='text'],
+      .field select,
+      .field textarea {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1.5px solid var(--lumi-100);
+        border-radius: 12px;
+        font-size: 16px;
+        font-family: inherit;
+        background: white;
+        color: var(--text-primary);
+        transition: border-color 0.2s;
+      }
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        outline: none;
+        border-color: var(--lumi-500);
+      }
+      .field textarea {
+        min-height: 88px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+      .field select {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%235A5288' stroke-width='1.5' fill='none' stroke-linecap='round'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 16px center;
+        padding-right: 40px;
+      }
+
+      /* Manage buttons */
+      .manage-btn {
+        width: 100%;
+        padding: 14px 16px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        margin-bottom: 10px;
+      }
+      .manage-btn:hover {
+        border-color: var(--lumi-500);
+      }
+      .manage-btn-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .manage-btn-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--lumi-50);
+        color: var(--lumi-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .manage-btn-text {
+        text-align: left;
+      }
+      .manage-btn-label {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+      .manage-btn-count {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+      }
+      .manage-btn-arrow {
+        color: var(--text-tertiary);
+      }
+
+      /* Privacy note */
+      .privacy-note {
+        background: var(--lumi-50);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        margin-top: 12px;
+      }
+      .privacy-note svg {
+        width: 18px;
+        height: 18px;
+        color: var(--lumi-500);
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+      .privacy-note-text {
+        font-size: 13px;
+        color: var(--text-primary);
+        line-height: 1.5;
+      }
+      .privacy-note-text strong {
+        font-weight: 500;
+        color: var(--lumi-700);
+      }
+
+      /* Care team */
+      .caregiver-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+      .caregiver-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+      }
+      .caregiver-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+      .caregiver-avatar.c1 {
+        background: #faece7;
+        color: #993c1d;
+      }
+      .caregiver-avatar.c2 {
+        background: #e1f5ee;
+        color: #0f6e56;
+      }
+      .caregiver-avatar.c3 {
+        background: #fbeaf0;
+        color: #993556;
+      }
+      .caregiver-avatar.c4 {
+        background: #eaf3de;
+        color: #3b6d11;
+      }
+      .caregiver-avatar.c5 {
+        background: #faeeda;
+        color: #854f0b;
+      }
+      .caregiver-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .caregiver-name {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-primary);
+      }
+      .caregiver-meta {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+      }
+      .caregiver-meta .status-active {
+        color: var(--success);
+        font-weight: 500;
+      }
+      .caregiver-meta .status-pending {
+        color: var(--warn);
+        font-weight: 500;
+      }
+      .caregiver-remove {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--text-tertiary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+      }
+      .caregiver-remove:hover {
+        background: #fcebeb;
+        color: var(--danger);
+      }
+
+      .invite-btn {
+        width: 100%;
+        padding: 14px;
+        background: white;
+        color: var(--lumi-500);
+        border: 1.5px dashed var(--lumi-100);
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+      }
+      .invite-btn:hover {
+        border-style: solid;
+        border-color: var(--lumi-500);
+        background: var(--lumi-50);
+      }
+      .invite-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .invite-form {
+        display: none;
+        background: var(--lumi-50);
+        border-radius: 12px;
+        padding: 16px;
+        margin-top: 10px;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .invite-form.show {
+        display: flex;
+      }
+      .invite-form-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: 4px;
+      }
+      .invite-form-actions button {
+        flex: 1;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        border: none;
+      }
+      .invite-form .primary {
+        background: var(--lumi-500);
+        color: white;
+      }
+      .invite-form .primary:hover {
+        background: var(--lumi-700);
+      }
+      .invite-form .secondary {
+        background: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--lumi-100);
+      }
+
+      .slots-note {
+        font-size: 13px;
+        color: var(--text-tertiary);
+        text-align: center;
+        margin-top: 10px;
+      }
+
+      /* Photo library */
+      .photo-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .photo-tile {
+        aspect-ratio: 1;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        position: relative;
+        background: var(--lumi-50);
+        border: 1px solid var(--border);
+        transition: all 0.2s;
+      }
+      .photo-tile:hover {
+        border-color: var(--lumi-500);
+        transform: translateY(-1px);
+      }
+      .photo-tile img,
+      .photo-tile svg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+      .photo-tile-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--lumi-500);
+        font-size: 14px;
+        background: linear-gradient(135deg, #f4f2fa 0%, #b3afe2 100%);
+      }
+      .photo-tile-label {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 6px 10px;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent);
+        color: white;
+        font-size: 11px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .photo-tile-add {
+        aspect-ratio: 1;
+        border: 2px dashed var(--lumi-100);
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        cursor: pointer;
+        color: var(--lumi-500);
+        font-size: 13px;
+        font-weight: 500;
+        background: white;
+        transition: all 0.2s;
+      }
+      .photo-tile-add:hover {
+        border-color: var(--lumi-500);
+        background: var(--lumi-50);
+      }
+
+      /* Song library */
+      .song-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .song-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        cursor: pointer;
+        transition: border-color 0.2s;
+      }
+      .song-row:hover {
+        border-color: var(--lumi-500);
+      }
+      .song-row-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--lumi-50);
+        color: var(--lumi-500);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .song-row-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .song-row-title {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-primary);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .song-row-tags {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .song-row-chevron {
+        color: var(--text-tertiary);
+      }
+      .add-song-btn {
+        width: 100%;
+        padding: 14px;
+        background: white;
+        color: var(--lumi-500);
+        border: 2px dashed var(--lumi-100);
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: all 0.2s;
+        margin-top: 10px;
+      }
+      .add-song-btn:hover {
+        border-color: var(--lumi-500);
+        background: var(--lumi-50);
+      }
+
+      /* Upload box */
+      .upload-box {
+        border: 2px dashed var(--lumi-100);
+        border-radius: 12px;
+        padding: 22px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        background: white;
+        display: block;
+      }
+      .upload-box:hover {
+        border-color: var(--lumi-500);
+        background: var(--lumi-50);
+      }
+      .upload-box input[type='file'] {
+        display: none;
+      }
+      .upload-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--lumi-50);
+        margin: 0 auto 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--lumi-500);
+      }
+      .upload-text {
+        font-size: 15px;
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      .upload-sub {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+      .upload-box.has-file {
+        border-style: solid;
+        border-color: var(--lumi-500);
+        background: var(--lumi-50);
+      }
+      .upload-box.has-file .upload-icon {
+        background: var(--lumi-500);
+        color: white;
+      }
+
+      /* Photo preview in edit view */
+      .edit-photo-preview {
+        width: 100%;
+        aspect-ratio: 4 / 3;
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--lumi-50);
+        margin-bottom: 18px;
+      }
+      .edit-photo-preview img,
+      .edit-photo-preview svg {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      /* Tag input */
+      .tag-input-wrap {
+        border: 1.5px solid var(--lumi-100);
+        border-radius: 12px;
+        padding: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        min-height: 48px;
+        background: white;
+      }
+      .tag-input-wrap:focus-within {
+        border-color: var(--lumi-500);
+      }
+      .tag-chip {
+        background: var(--lumi-50);
+        color: var(--lumi-700);
+        padding: 5px 4px 5px 12px;
+        border-radius: 14px;
+        font-size: 13px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+      .tag-chip button {
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        color: var(--lumi-500);
+        padding: 2px 6px;
+        font-size: 14px;
+        line-height: 1;
+        font-family: inherit;
+      }
+      .tag-input-wrap input {
+        flex: 1;
+        min-width: 140px;
+        border: none;
+        outline: none;
+        padding: 4px 8px;
+        font-size: 15px;
+        background: transparent;
+        font-family: inherit;
+        color: var(--text-primary);
+      }
+      .suggested-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .suggested-tag {
+        background: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--lumi-100);
+        border-radius: 14px;
+        padding: 4px 10px;
+        font-size: 12px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .suggested-tag:hover {
+        border-color: var(--lumi-500);
+        color: var(--lumi-500);
+      }
+
+      /* Save bar */
+      .save-bar {
+        position: sticky;
+        bottom: 0;
+        background: linear-gradient(
+          to top,
+          var(--surface) 60%,
+          rgba(250, 250, 252, 0)
+        );
+        padding: 24px 0 0;
+        margin-top: 24px;
+      }
+      .save-btn {
+        width: 100%;
+        padding: 16px;
+        background: var(--lumi-500);
+        color: white;
+        border: none;
+        border-radius: 16px;
+        font-size: 17px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        transition: background 0.2s;
+      }
+      .save-btn:hover {
+        background: var(--lumi-700);
+      }
+
+      .save-bar-row {
+        display: flex;
+        gap: 10px;
+        padding: 24px 0 0;
+      }
+      .save-bar-row .save-btn {
+        flex: 1;
+      }
+      .delete-btn {
+        padding: 16px 20px;
+        background: white;
+        color: var(--danger);
+        border: 1.5px solid var(--border);
+        border-radius: 16px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .delete-btn:hover {
+        border-color: var(--danger);
+        background: #fcebeb;
+      }
+
+      /* Caregiver settings */
+      .cg-profile-card {
+        background: white;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 20px;
+      }
+      .cg-profile-card .caregiver-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 16px;
+      }
+      .cg-meta-label {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-top: 4px;
+      }
+      .cg-signout-btn {
+        width: 100%;
+        padding: 14px;
+        margin-top: 14px;
+        background: white;
+        color: var(--lumi-rose);
+        border: 1.5px solid var(--border);
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .cg-signout-btn:hover {
+        border-color: var(--lumi-rose);
+      }
+
+      /* Toast */
+      .saved-toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: var(--text-primary);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 24px;
+        font-size: 14px;
+        font-weight: 500;
+        opacity: 0;
+        transition: all 0.3s;
+        pointer-events: none;
+        z-index: 300;
+      }
+      .saved-toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      @media (max-width: 420px) {
+        .day-name {
+          font-size: 64px;
+        }
+        .spark-prompt {
+          font-size: 18px;
+        }
+        .role-bar-label {
+          display: none;
+        }
+        .photo-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- DEMO ROLE BAR -->
+    <div class="role-bar">
+      <span class="role-bar-label">Demo · viewing as</span>
+      <div class="role-switch">
+        <button
+          id="btn-role-family"
+          class="active"
+          onclick="switchRole('family')"
+        >
+          Family admin
+        </button>
+        <button id="btn-role-caregiver" onclick="switchRole('caregiver')">
+          Caregiver
+        </button>
+      </div>
+    </div>
+
+    <!-- SPLASH -->
+    <div class="view splash active" id="splash" onclick="showMain()">
+      <div class="splash-mark">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path
+            d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"
+          />
+          <circle cx="12" cy="12" r="4" fill="currentColor" opacity="0.3" />
+        </svg>
+      </div>
+      <div class="splash-logo">LumiCue</div>
+      <div class="splash-tagline">A spark to connect</div>
+      <div class="splash-greeting">
+        Welcome, <strong id="splashUser">Sarah</strong>
+      </div>
+      <div class="splash-resident">
+        Today's spark for <strong id="splashName">Mrs. Chen</strong>
+      </div>
+      <div class="splash-cta">Tap anywhere to begin</div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="view" id="main">
+      <div class="top-bar">
+        <div class="top-bar-left">
+          <div class="resident-anchor" id="residentAnchor">For Mrs. Chen</div>
+          <div class="role-badge" id="roleBadge">Family view</div>
+        </div>
+        <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
+          </svg>
+        </button>
+      </div>
+
+      <div class="preview-notice" id="previewNotice">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+        Previewing how caregivers see today's spark
+      </div>
+
+      <div class="date-display">
+        <div class="day-name" id="dayName">Sunday</div>
+        <div class="date-full" id="dateFull">April 19, 2026</div>
+      </div>
+
+      <div class="spark-card">
+        <div class="spark-image" id="sparkImageWrap"></div>
+        <div class="spark-content">
+          <div class="spark-label">Today's spark</div>
+          <div class="spark-prompt" id="sparkPrompt">
+            "What a beautiful old car. Sunday afternoons, families used to pile
+            in and just drive — windows down, the radio playing, nowhere in
+            particular to go. A lot of folks say those were the best afternoons
+            of the week."
+          </div>
+          <button class="song-button" onclick="toggleSong(this)">
+            <div class="song-icon" id="songIcon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+            </div>
+            <div class="song-text">
+              <div class="song-title" id="songTitle">
+                Take Me Home, Country Roads
+              </div>
+              <div class="song-label" id="songLabel">
+                Today's song · tap to play
+              </div>
+            </div>
+          </button>
+
+          <div class="feedback-row" id="feedbackRow">
+            <div class="feedback-label" id="feedbackLabel">How did it go?</div>
+            <div class="feedback-btns" id="feedbackBtns">
+              <button
+                class="feedback-btn"
+                onclick="sendFeedback('up', this)"
+                aria-label="Worked"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"
+                  />
+                </svg>
+              </button>
+              <button
+                class="feedback-btn"
+                onclick="sendFeedback('down', this)"
+                aria-label="Missed"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path
+                    d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zM17 2h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="try-again" onclick="tryAgain()">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M1 4v6h6M23 20v-6h-6" />
+          <path
+            d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"
+          />
+        </svg>
+        Try a different spark
+      </button>
+    </div>
+
+    <!-- ADMIN (family) -->
+    <div class="view" id="admin">
+      <div class="page-header">
+        <button class="icon-btn" onclick="backToMain()" aria-label="Back">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="page-title">Settings</div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Basics</div>
+        <div class="field">
+          <label for="f-nickname">Nickname</label>
+          <input
+            type="text"
+            id="f-nickname"
+            value="Mrs. Chen"
+            placeholder="What do you call them?"
+          />
+          <div class="field-hint">
+            Use whatever feels natural — "Mom," "Dad," "Mrs. Chen." Avoid full
+            legal names.
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-age">Age range</label>
+          <select id="f-age">
+            <option>Under 60</option>
+            <option>60–69</option>
+            <option>70–79</option>
+            <option selected>80–89</option>
+            <option>90–99</option>
+            <option>100+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f-language">Preferred language</label>
+          <select id="f-language">
+            <option selected>English</option>
+            <option>Spanish</option>
+            <option>Mandarin</option>
+            <option>Cantonese</option>
+            <option>Hindi</option>
+            <option>Tagalog</option>
+            <option>French</option>
+            <option>Arabic</option>
+            <option>Russian</option>
+            <option>Korean</option>
+            <option>Vietnamese</option>
+            <option>Yiddish</option>
+            <option>Other</option>
+          </select>
+          <div class="field-hint">
+            Late-stage dementia often returns to a first language.
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-hometown">Hometown or region</label>
+          <input type="text" id="f-hometown" value="rural Pennsylvania" />
+          <div class="field-hint">
+            A region or town is fine. Being general is better than specific.
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-era">Years they came of age</label>
+          <select id="f-era">
+            <option>1940s</option>
+            <option selected>1950s</option>
+            <option>1960s</option>
+            <option>1970s</option>
+            <option>1980s</option>
+            <option>1990s</option>
+          </select>
+          <div class="field-hint">
+            The decade they were in their late teens and twenties.
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Their story</div>
+        <div class="field">
+          <label for="f-work">Former work or role</label>
+          <input type="text" id="f-work" value="Homemaker and gardener" />
+          <div class="field-hint">Keep it to the role, not the employer.</div>
+        </div>
+        <div class="field">
+          <label for="f-about" id="f-about-label">About Mrs. Chen</label>
+          <textarea id="f-about">
+Loved tending her tomato garden. Raised four children. Hosted Sunday dinners for 30+ years. Soft spot for old country songs and the beach.</textarea
+          >
+        </div>
+        <div class="field">
+          <label for="f-avoid">Topics to avoid</label>
+          <textarea id="f-avoid">
+Her late husband's hospital stay. The house fire in 1998.</textarea
+          >
+          <div class="field-hint">
+            The spark will never touch these. Be specific about what hurts.
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Spark library</div>
+        <div class="section-description">
+          Add photos and songs with memories and tags. LumiCue uses them to
+          build sparks over time.
+        </div>
+        <button class="manage-btn" onclick="show('photos')">
+          <div class="manage-btn-left">
+            <div class="manage-btn-icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </div>
+            <div class="manage-btn-text">
+              <div class="manage-btn-label">Photos</div>
+              <div class="manage-btn-count" id="photoCount">5 in library</div>
+            </div>
+          </div>
+          <svg
+            class="manage-btn-arrow"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+        <button class="manage-btn" onclick="show('songs')">
+          <div class="manage-btn-left">
+            <div class="manage-btn-icon">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M9 18V5l12-2v13" />
+                <circle cx="6" cy="18" r="3" />
+                <circle cx="18" cy="16" r="3" />
+              </svg>
+            </div>
+            <div class="manage-btn-text">
+              <div class="manage-btn-label">Songs</div>
+              <div class="manage-btn-count" id="songCount">4 in library</div>
+            </div>
+          </div>
+          <svg
+            class="manage-btn-arrow"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
+        </button>
+
+        <div class="privacy-note">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="11" width="18" height="11" rx="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <div class="privacy-note-text">
+            <strong>Your family's memories stay private.</strong> All photos,
+            audio, and details are encrypted and only accessible to caregivers
+            you invite. LumiCue never trains AI on your data.
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Care team</div>
+        <div class="section-description">
+          Caregivers can see sparks and leave feedback, but can't change photos,
+          songs, or profile details. You can invite up to 5.
+        </div>
+        <div class="caregiver-list" id="caregiverList">
+          <div class="caregiver-row">
+            <div class="caregiver-avatar c1">MG</div>
+            <div class="caregiver-info">
+              <div class="caregiver-name">Maria Gonzalez</div>
+              <div class="caregiver-meta">
+                Day aide · <span class="status-active">Active today</span>
+              </div>
+            </div>
+            <button
+              class="caregiver-remove"
+              onclick="removeCaregiver(this)"
+              aria-label="Remove"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="caregiver-row">
+            <div class="caregiver-avatar c2">JK</div>
+            <div class="caregiver-info">
+              <div class="caregiver-name">Janet Kim</div>
+              <div class="caregiver-meta">Night aide · Active 2 days ago</div>
+            </div>
+            <button
+              class="caregiver-remove"
+              onclick="removeCaregiver(this)"
+              aria-label="Remove"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+          <div class="caregiver-row">
+            <div class="caregiver-avatar c3">DT</div>
+            <div class="caregiver-info">
+              <div class="caregiver-name">Diana Torres</div>
+              <div class="caregiver-meta">
+                Weekend aide ·
+                <span class="status-pending">Invite pending</span>
+              </div>
+            </div>
+            <button
+              class="caregiver-remove"
+              onclick="removeCaregiver(this)"
+              aria-label="Remove"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="invite-btn" id="inviteBtn" onclick="toggleInviteForm()">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Invite caregiver
+        </button>
+        <div class="invite-form" id="inviteForm">
+          <div class="field" style="margin: 0">
+            <label for="inv-name">Name</label>
+            <input
+              type="text"
+              id="inv-name"
+              placeholder="First name and last initial is fine"
+            />
+          </div>
+          <div class="field" style="margin: 0">
+            <label for="inv-email">Email or phone</label>
+            <input
+              type="text"
+              id="inv-email"
+              placeholder="Where should we send the invite?"
+            />
+          </div>
+          <div class="field" style="margin: 0">
+            <label for="inv-role">Role (optional)</label>
+            <input
+              type="text"
+              id="inv-role"
+              placeholder="e.g., Day aide, Son, Weekend help"
+            />
+          </div>
+          <div class="invite-form-actions">
+            <button class="secondary" onclick="toggleInviteForm()">
+              Cancel
+            </button>
+            <button class="primary" onclick="sendInvite()">Send invite</button>
+          </div>
+        </div>
+        <div class="slots-note" id="slotsNote">3 of 5 caregiver slots used</div>
+      </div>
+
+      <div class="save-bar">
+        <button class="save-btn" onclick="saveAdmin()">Save changes</button>
+      </div>
+    </div>
+
+    <!-- PHOTOS LIBRARY -->
+    <div class="view" id="photos">
+      <div class="page-header">
+        <button class="icon-btn" onclick="show('admin')" aria-label="Back">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="page-title">Photos</div>
+      </div>
+      <div class="section-description">
+        Each photo becomes a potential spark. Add a memory and tags so LumiCue
+        knows when it fits.
+      </div>
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+
+    <!-- PHOTO EDIT -->
+    <div class="view" id="photo-edit">
+      <div class="page-header">
+        <button class="icon-btn" onclick="show('photos')" aria-label="Back">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="page-title" id="photoEditTitle">Add photo</div>
+      </div>
+
+      <div id="photoEditPreviewWrap">
+        <label class="upload-box" id="photoEditUpload" for="f-new-photo">
+          <div class="upload-icon">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21 15 16 10 5 21" />
+            </svg>
+          </div>
+          <div class="upload-text">Choose a photo</div>
+          <div class="upload-sub">JPG or PNG, any size</div>
+          <input
+            type="file"
+            id="f-new-photo"
+            accept="image/*"
+            onchange="handlePhotoUpload(this)"
+          />
+        </label>
+      </div>
+
+      <div class="field" style="margin-top: 18px">
+        <label for="pe-title">Title</label>
+        <input
+          type="text"
+          id="pe-title"
+          placeholder="e.g., The beach house porch"
+        />
+        <div class="field-hint">A short label so you can find it later.</div>
+      </div>
+      <div class="field">
+        <label for="pe-memory">The memory</label>
+        <textarea
+          id="pe-memory"
+          placeholder="What's happening in this photo? What does it mean to them? Write freely — names, specifics, anything. Your notes stay private."
+        ></textarea>
+        <div class="field-hint">
+          LumiCue turns your notes into a spoken prompt following dementia care
+          best practices — no "do you remember" questions, no testing, just
+          gentle reminiscence.
+        </div>
+      </div>
+      <div class="field">
+        <label>Tags</label>
+        <div class="tag-input-wrap" id="pe-tags-wrap">
+          <input
+            type="text"
+            id="pe-tag-input"
+            placeholder="Add a tag and press Enter"
+            onkeydown="handleTagKeydown(event, 'pe')"
+          />
+        </div>
+        <div class="suggested-tags">
+          <button class="suggested-tag" onclick="addTag('pe', 'summer')">
+            + summer
+          </button>
+          <button class="suggested-tag" onclick="addTag('pe', 'family')">
+            + family
+          </button>
+          <button class="suggested-tag" onclick="addTag('pe', 'garden')">
+            + garden
+          </button>
+          <button class="suggested-tag" onclick="addTag('pe', 'peaceful')">
+            + peaceful
+          </button>
+          <button class="suggested-tag" onclick="addTag('pe', 'outdoors')">
+            + outdoors
+          </button>
+          <button class="suggested-tag" onclick="addTag('pe', 'childhood')">
+            + childhood
+          </button>
+        </div>
+        <div class="field-hint">
+          Keywords like season, place, people (roles not names), activity, mood.
+        </div>
+      </div>
+
+      <div class="save-bar-row">
+        <button
+          class="delete-btn"
+          id="photoDeleteBtn"
+          onclick="deletePhoto()"
+          style="display: none"
+        >
+          Delete
+        </button>
+        <button class="save-btn" onclick="savePhoto()">Save</button>
+      </div>
+    </div>
+
+    <!-- SONGS LIBRARY -->
+    <div class="view" id="songs">
+      <div class="page-header">
+        <button class="icon-btn" onclick="show('admin')" aria-label="Back">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="page-title">Songs</div>
+      </div>
+      <div class="section-description">
+        Each song becomes a potential spark. Add a memory and tags so LumiCue
+        knows when to play it.
+      </div>
+      <div class="song-list" id="songList"></div>
+      <button class="add-song-btn" onclick="editSong(null)">
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Add song
+      </button>
+    </div>
+
+    <!-- SONG EDIT -->
+    <div class="view" id="song-edit">
+      <div class="page-header">
+        <button class="icon-btn" onclick="show('songs')" aria-label="Back">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="page-title" id="songEditTitle">Add song</div>
+      </div>
+
+      <div class="field">
+        <label for="se-title">Song title</label>
+        <input
+          type="text"
+          id="se-title"
+          placeholder="e.g., Take Me Home, Country Roads"
+        />
+      </div>
+      <div class="field">
+        <label for="se-artist">Artist (optional)</label>
+        <input type="text" id="se-artist" placeholder="e.g., John Denver" />
+      </div>
+      <div class="field">
+        <label>Audio file</label>
+        <label class="upload-box" id="songEditUpload" for="f-new-song">
+          <div class="upload-icon">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M9 18V5l12-2v13" />
+              <circle cx="6" cy="18" r="3" />
+              <circle cx="18" cy="16" r="3" />
+            </svg>
+          </div>
+          <div class="upload-text" id="songUploadText">Choose audio</div>
+          <div class="upload-sub" id="songUploadSub">MP3 or M4A</div>
+          <input
+            type="file"
+            id="f-new-song"
+            accept="audio/*"
+            onchange="handleSongUpload(this)"
+          />
+        </label>
+      </div>
+      <div class="field">
+        <label for="se-memory">The memory</label>
+        <textarea
+          id="se-memory"
+          placeholder="What does this song mean to them? When and where did they hear it? Who was with them? Write freely — your notes stay private."
+        ></textarea>
+        <div class="field-hint">
+          LumiCue uses this to choose when to play the song and to frame it
+          gently.
+        </div>
+      </div>
+      <div class="field">
+        <label>Tags</label>
+        <div class="tag-input-wrap" id="se-tags-wrap">
+          <input
+            type="text"
+            id="se-tag-input"
+            placeholder="Add a tag and press Enter"
+            onkeydown="handleTagKeydown(event, 'se')"
+          />
+        </div>
+        <div class="suggested-tags">
+          <button class="suggested-tag" onclick="addTag('se', 'comfort')">
+            + comfort
+          </button>
+          <button class="suggested-tag" onclick="addTag('se', 'wedding')">
+            + wedding
+          </button>
+          <button class="suggested-tag" onclick="addTag('se', 'lullaby')">
+            + lullaby
+          </button>
+          <button class="suggested-tag" onclick="addTag('se', '1950s')">
+            + 1950s
+          </button>
+          <button class="suggested-tag" onclick="addTag('se', 'romantic')">
+            + romantic
+          </button>
+          <button class="suggested-tag" onclick="addTag('se', 'country')">
+            + country
+          </button>
+        </div>
+      </div>
+
+      <div class="save-bar-row">
+        <button
+          class="delete-btn"
+          id="songDeleteBtn"
+          onclick="deleteSong()"
+          style="display: none"
+        >
+          Delete
+        </button>
+        <button class="save-btn" onclick="saveSong()">Save</button>
+      </div>
+    </div>
+
+    <!-- CAREGIVER SETTINGS -->
+    <div class="view" id="cg-settings">
+      <div class="page-header">
+        <button class="icon-btn" onclick="show('main')" aria-label="Back">
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M19 12H5M12 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div class="page-title">Your account</div>
+      </div>
+      <div class="section">
+        <div class="section-title">Signed in</div>
+        <div class="cg-profile-card">
+          <div class="caregiver-avatar c1">MG</div>
+          <div>
+            <div class="caregiver-name">Maria Gonzalez</div>
+            <div class="cg-meta-label">Day aide · Caring for Mrs. Chen</div>
+          </div>
+        </div>
+        <div class="section-description" style="margin-top: 12px">
+          To update photos, songs, or personal details for Mrs. Chen, ask her
+          family admin. Caregivers view sparks and share feedback, but can't
+          edit content.
+        </div>
+        <button
+          class="cg-signout-btn"
+          onclick="showToast('Signed out (demo only)')"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+
+    <div class="saved-toast" id="toast">Saved</div>
+
+    <script>
+      // ===== Sample illustrations (matched to prompts) =====
+      const ILLUSTRATIONS = {
+        beachPorch: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="bpsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FDE9D7"/><stop offset="55%" stop-color="#F5C4B3"/><stop offset="100%" stop-color="#E89B7A"/>
+        </linearGradient></defs>
+        <rect width="400" height="205" fill="url(#bpsky)"/>
+        <circle cx="200" cy="170" r="34" fill="#FAC775"/>
+        <circle cx="200" cy="170" r="44" fill="#FAC775" opacity="0.3"/>
+        <rect y="205" width="400" height="55" fill="#8982D0"/>
+        <rect x="175" y="205" width="50" height="55" fill="#FAC775" opacity="0.45"/>
+        <path d="M0,218 C40,215 80,218 120,215 S200,218 240,215 S320,218 400,215" stroke="#B3AFE2" stroke-width="1.5" fill="none" opacity="0.75"/>
+        <path d="M0,233 C40,230 80,233 120,230 S200,233 240,230 S320,233 400,230" stroke="#B3AFE2" stroke-width="1" fill="none" opacity="0.5"/>
+        <path d="M0,248 C40,245 80,248 120,245 S200,248 240,245 S320,248 400,245" stroke="#B3AFE2" stroke-width="1" fill="none" opacity="0.4"/>
+        <rect y="254" width="400" height="5" fill="#4A2F1F"/>
+        <rect y="260" width="400" height="40" fill="#8B5A3C"/>
+        <line x1="0" y1="272" x2="400" y2="272" stroke="#6B4228" stroke-width="1"/>
+        <line x1="0" y1="286" x2="400" y2="286" stroke="#6B4228" stroke-width="1"/>
+        <rect y="225" width="400" height="4" fill="#4A2F1F"/>
+        <rect x="30" y="229" width="4" height="25" fill="#4A2F1F"/>
+        <rect x="100" y="229" width="4" height="25" fill="#4A2F1F"/>
+        <rect x="170" y="229" width="4" height="25" fill="#4A2F1F"/>
+        <rect x="240" y="229" width="4" height="25" fill="#4A2F1F"/>
+        <rect x="310" y="229" width="4" height="25" fill="#4A2F1F"/>
+        <rect x="370" y="229" width="4" height="25" fill="#4A2F1F"/>
+      </svg>`,
+
+        tomatoGarden: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="tgsky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B5D4F4"/><stop offset="100%" stop-color="#FDE9D7"/>
+        </linearGradient></defs>
+        <rect width="400" height="220" fill="url(#tgsky)"/>
+        <circle cx="330" cy="55" r="22" fill="#FAC775" opacity="0.85"/>
+        <ellipse cx="80" cy="70" rx="35" ry="10" fill="white" opacity="0.7"/>
+        <ellipse cx="190" cy="45" rx="28" ry="8" fill="white" opacity="0.7"/>
+        <rect y="215" width="400" height="85" fill="#8B5A3C"/>
+        <rect y="211" width="400" height="8" fill="#639922"/>
+        <g transform="translate(100,85)">
+          <rect x="40" y="0" width="4" height="135" fill="#6B4228"/>
+          <circle cx="20" cy="45" r="22" fill="#5A7A2E"/><circle cx="60" cy="32" r="24" fill="#639922"/>
+          <circle cx="14" cy="82" r="20" fill="#3B6D11"/><circle cx="66" cy="88" r="22" fill="#5A7A2E"/>
+          <circle cx="28" cy="120" r="18" fill="#639922"/><circle cx="58" cy="122" r="17" fill="#3B6D11"/>
+          <circle cx="30" cy="55" r="9" fill="#D85A30"/><circle cx="55" cy="44" r="7" fill="#E24B4A"/>
+          <circle cx="42" cy="92" r="9" fill="#D85A30"/><circle cx="20" cy="108" r="7" fill="#E24B4A"/>
+          <circle cx="62" cy="108" r="8" fill="#D85A30"/><circle cx="40" cy="128" r="7" fill="#E24B4A"/>
+          <circle cx="28" cy="52" r="2" fill="#FDE9D7" opacity="0.7"/>
+          <circle cx="40" cy="89" r="2" fill="#FDE9D7" opacity="0.7"/>
+        </g>
+        <g transform="translate(230,75)">
+          <rect x="40" y="0" width="4" height="145" fill="#6B4228"/>
+          <circle cx="20" cy="45" r="22" fill="#5A7A2E"/><circle cx="60" cy="32" r="24" fill="#639922"/>
+          <circle cx="14" cy="82" r="20" fill="#3B6D11"/><circle cx="66" cy="88" r="22" fill="#5A7A2E"/>
+          <circle cx="28" cy="125" r="18" fill="#639922"/><circle cx="58" cy="128" r="17" fill="#3B6D11"/>
+          <circle cx="30" cy="55" r="9" fill="#D85A30"/><circle cx="55" cy="44" r="7" fill="#E24B4A"/>
+          <circle cx="42" cy="92" r="9" fill="#D85A30"/><circle cx="20" cy="108" r="7" fill="#E24B4A"/>
+          <circle cx="62" cy="108" r="8" fill="#D85A30"/><circle cx="35" cy="133" r="7" fill="#E24B4A"/>
+          <circle cx="28" cy="52" r="2" fill="#FDE9D7" opacity="0.7"/>
+          <circle cx="40" cy="89" r="2" fill="#FDE9D7" opacity="0.7"/>
+        </g>
+      </svg>`,
+
+        classicCar: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="csky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FDE9D7"/><stop offset="100%" stop-color="#F5C4B3"/>
+        </linearGradient></defs>
+        <rect width="400" height="210" fill="url(#csky)"/>
+        <path d="M0,200 Q100,170 200,180 T400,185 L400,210 L0,210 Z" fill="#7E1BAA" opacity="0.2"/>
+        <path d="M0,210 Q120,195 240,205 T400,210 L400,215 L0,215 Z" fill="#381AB9" opacity="0.18"/>
+        <rect y="210" width="400" height="90" fill="#5F5E5A"/>
+        <rect x="30" y="283" width="50" height="3" fill="#FAC775"/>
+        <rect x="130" y="283" width="50" height="3" fill="#FAC775"/>
+        <rect x="230" y="283" width="50" height="3" fill="#FAC775"/>
+        <rect x="330" y="283" width="50" height="3" fill="#FAC775"/>
+        <g transform="translate(70,145)">
+          <rect x="10" y="50" width="240" height="35" rx="8" fill="#5DCAA5"/>
+          <path d="M65,50 L90,18 L180,18 L215,50 Z" fill="#5DCAA5"/>
+          <path d="M93,48 L110,22 L135,22 L135,48 Z" fill="#E6F1FB" opacity="0.85"/>
+          <path d="M145,48 L145,22 L175,22 L205,48 Z" fill="#E6F1FB" opacity="0.85"/>
+          <rect x="135" y="22" width="10" height="26" fill="#5DCAA5"/>
+          <rect x="10" y="60" width="240" height="2" fill="#D3D1C7"/>
+          <rect x="110" y="65" width="10" height="3" fill="#D3D1C7" rx="1"/>
+          <rect x="170" y="65" width="10" height="3" fill="#D3D1C7" rx="1"/>
+          <rect x="238" y="75" width="18" height="10" rx="2" fill="#D3D1C7"/>
+          <rect x="4" y="75" width="14" height="10" rx="2" fill="#D3D1C7"/>
+          <circle cx="242" cy="65" r="6" fill="#FAC775"/>
+          <circle cx="55" cy="85" r="18" fill="#2C2C2A"/>
+          <circle cx="55" cy="85" r="11" fill="#D3D1C7"/>
+          <circle cx="55" cy="85" r="5" fill="#2C2C2A"/>
+          <circle cx="205" cy="85" r="18" fill="#2C2C2A"/>
+          <circle cx="205" cy="85" r="11" fill="#D3D1C7"/>
+          <circle cx="205" cy="85" r="5" fill="#2C2C2A"/>
+        </g>
+      </svg>`,
+
+        sundayDinner: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <rect width="400" height="300" fill="#FDE9D7"/>
+        <rect x="25" y="40" width="350" height="230" rx="15" fill="#8B5A3C"/>
+        <rect x="32" y="47" width="336" height="216" rx="12" fill="#C18660"/>
+        <rect x="165" y="47" width="70" height="216" fill="#F4C0D1" opacity="0.8"/>
+        <ellipse cx="200" cy="155" rx="78" ry="48" fill="#D3D1C7"/>
+        <ellipse cx="200" cy="155" rx="68" ry="40" fill="#FDE9D7"/>
+        <ellipse cx="200" cy="155" rx="54" ry="32" fill="#D85A30"/>
+        <ellipse cx="200" cy="150" rx="44" ry="24" fill="#F0997B"/>
+        <ellipse cx="200" cy="146" rx="20" ry="11" fill="#FAC775" opacity="0.7"/>
+        <ellipse cx="160" cy="152" rx="10" ry="6" fill="#D85A30"/>
+        <ellipse cx="240" cy="152" rx="10" ry="6" fill="#D85A30"/>
+        <circle cx="200" cy="70" r="26" fill="#E6F1FB"/>
+        <circle cx="200" cy="70" r="21" fill="white"/>
+        <circle cx="200" cy="240" r="26" fill="#E6F1FB"/>
+        <circle cx="200" cy="240" r="21" fill="white"/>
+        <circle cx="80" cy="155" r="26" fill="#E6F1FB"/>
+        <circle cx="80" cy="155" r="21" fill="white"/>
+        <circle cx="320" cy="155" r="26" fill="#E6F1FB"/>
+        <circle cx="320" cy="155" r="21" fill="white"/>
+        <ellipse cx="115" cy="130" rx="5" ry="3" fill="#7E1BAA" opacity="0.55"/>
+        <ellipse cx="115" cy="180" rx="5" ry="3" fill="#7E1BAA" opacity="0.55"/>
+        <ellipse cx="285" cy="130" rx="5" ry="3" fill="#7E1BAA" opacity="0.55"/>
+        <ellipse cx="285" cy="180" rx="5" ry="3" fill="#7E1BAA" opacity="0.55"/>
+        <rect x="143" y="103" width="5" height="18" fill="#FDE9D7"/>
+        <rect x="252" y="103" width="5" height="18" fill="#FDE9D7"/>
+        <ellipse cx="145" cy="100" rx="3" ry="5" fill="#FAC775"/>
+        <ellipse cx="254" cy="100" rx="3" ry="5" fill="#FAC775"/>
+        <rect x="141" y="120" width="9" height="3" fill="#D3D1C7"/>
+        <rect x="250" y="120" width="9" height="3" fill="#D3D1C7"/>
+        <ellipse cx="200" cy="210" rx="24" ry="10" fill="#8B5A3C"/>
+        <ellipse cx="190" cy="206" rx="6" ry="4" fill="#FAC775"/>
+        <ellipse cx="202" cy="204" rx="6" ry="4" fill="#FAC775"/>
+        <ellipse cx="212" cy="207" rx="5" ry="4" fill="#FAC775"/>
+        <path d="M175,120 Q180,110 175,100 Q170,90 175,80" stroke="#B3AFE2" stroke-width="2" fill="none" opacity="0.55"/>
+        <path d="M200,115 Q205,105 200,95 Q195,85 200,75" stroke="#B3AFE2" stroke-width="2" fill="none" opacity="0.55"/>
+        <path d="M225,120 Q230,110 225,100 Q220,90 225,80" stroke="#B3AFE2" stroke-width="2" fill="none" opacity="0.55"/>
+      </svg>`,
+
+        porchSwing: `<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="pssky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8982D0"/><stop offset="55%" stop-color="#F5C4B3"/><stop offset="100%" stop-color="#FAC775"/>
+        </linearGradient></defs>
+        <rect width="400" height="235" fill="url(#pssky)"/>
+        <ellipse cx="40" cy="220" rx="50" ry="32" fill="#381AB9" opacity="0.4"/>
+        <ellipse cx="130" cy="210" rx="60" ry="38" fill="#381AB9" opacity="0.4"/>
+        <ellipse cx="290" cy="215" rx="55" ry="35" fill="#381AB9" opacity="0.4"/>
+        <ellipse cx="370" cy="210" rx="45" ry="30" fill="#381AB9" opacity="0.4"/>
+        <rect y="0" width="400" height="22" fill="#6B4228"/>
+        <rect y="22" width="400" height="3" fill="#4A2F1F"/>
+        <rect y="245" width="400" height="55" fill="#8B5A3C"/>
+        <line x1="0" y1="257" x2="400" y2="257" stroke="#6B4228" stroke-width="1"/>
+        <line x1="0" y1="273" x2="400" y2="273" stroke="#6B4228" stroke-width="1"/>
+        <line x1="0" y1="290" x2="400" y2="290" stroke="#6B4228" stroke-width="1"/>
+        <line x1="135" y1="25" x2="135" y2="168" stroke="#2C2C2A" stroke-width="2.5"/>
+        <line x1="265" y1="25" x2="265" y2="168" stroke="#2C2C2A" stroke-width="2.5"/>
+        <circle cx="135" cy="50" r="2" fill="#5F5E5A"/><circle cx="135" cy="75" r="2" fill="#5F5E5A"/>
+        <circle cx="135" cy="100" r="2" fill="#5F5E5A"/><circle cx="135" cy="125" r="2" fill="#5F5E5A"/>
+        <circle cx="265" cy="50" r="2" fill="#5F5E5A"/><circle cx="265" cy="75" r="2" fill="#5F5E5A"/>
+        <circle cx="265" cy="100" r="2" fill="#5F5E5A"/><circle cx="265" cy="125" r="2" fill="#5F5E5A"/>
+        <rect x="115" y="120" width="170" height="6" fill="#6B4228"/>
+        <rect x="130" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="152" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="174" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="196" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="218" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="240" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="262" y="126" width="4" height="42" fill="#6B4228"/>
+        <rect x="110" y="125" width="8" height="48" fill="#6B4228"/>
+        <rect x="282" y="125" width="8" height="48" fill="#6B4228"/>
+        <rect x="110" y="168" width="180" height="15" rx="2" fill="#6B4228"/>
+        <rect x="110" y="168" width="180" height="3" fill="#8B5A3C"/>
+        <rect x="200" y="158" width="55" height="14" rx="5" fill="#B22071" opacity="0.75"/>
+        <circle cx="55" cy="50" r="1.5" fill="#FDE9D7" opacity="0.9"/>
+        <circle cx="330" cy="65" r="1.5" fill="#FDE9D7" opacity="0.9"/>
+        <circle cx="85" cy="100" r="1" fill="#FDE9D7" opacity="0.7"/>
+        <circle cx="350" cy="115" r="1" fill="#FDE9D7" opacity="0.7"/>
+      </svg>`,
+      }
+
+      // ===== Sample library =====
+      const state = {
+        role: 'family',
+        familyName: 'Sarah',
+        caregiverName: 'Maria',
+        residentName: 'Mrs. Chen',
+        caregiverCount: 3,
+        caregiverMax: 5,
+        photos: [
+          {
+            id: 'p1',
+            illustration: ILLUSTRATIONS.beachPorch,
+            url: null,
+            title: 'The beach house porch',
+            memory:
+              'Summer at the Rehoboth house. Mom sat on the porch after dinner and watched the sun go down. She called it her thinking time.',
+            tags: ['summer', 'beach', 'family', '1960s', 'peaceful'],
+            prompt:
+              '"A porch like this one — the kind of place where you can almost hear the waves. People used to sit out on summer evenings and just watch the sun go down. No rush, no hurry. Those were quiet, easy hours."',
+          },
+          {
+            id: 'p2',
+            illustration: ILLUSTRATIONS.tomatoGarden,
+            url: null,
+            title: 'The tomato garden',
+            memory:
+              "Mom's tomato plants got taller than she was by August. She canned enough for the whole winter.",
+            tags: ['garden', 'summer', 'cooking', 'pride'],
+            prompt:
+              '"Look at these tomato plants — taller than a person by the end of August. Growing a garden like this was something a lot of people took real pride in. A kitchen full of tomatoes ripening on the windowsill, canning jars all lined up. That warm smell in the air."',
+          },
+          {
+            id: 'p3',
+            illustration: ILLUSTRATIONS.classicCar,
+            url: null,
+            title: 'The old Buick',
+            memory:
+              'Dad polished the Buick every Saturday. Sunday drives always ended with ice cream.',
+            tags: ['cars', 'Dad', 'Sundays', 'sweet treats', '1950s'],
+            prompt:
+              '"What a beautiful old car. Sunday afternoons, families used to pile in and just drive — windows down, the radio playing, nowhere in particular to go. A lot of folks say those were the best afternoons of the week."',
+          },
+          {
+            id: 'p4',
+            illustration: ILLUSTRATIONS.sundayDinner,
+            url: null,
+            title: 'Sunday dinner',
+            memory:
+              'Roast chicken every Sunday for thirty years. The kids fought over the wishbone.',
+            tags: ['family', 'cooking', 'Sundays', 'dinner'],
+            prompt:
+              '"Sunday dinner at the big table. So many households had a tradition like this — a roast in the oven all afternoon, the whole house smelling wonderful by five o\'clock, everyone gathered around the table. The good china came out."',
+          },
+          {
+            id: 'p5',
+            illustration: ILLUSTRATIONS.porchSwing,
+            url: null,
+            title: 'The front porch swing',
+            memory:
+              "Neighbors would stop by to chat in the evenings. Mom knew everyone's business but never gossiped.",
+            tags: ['neighbors', 'evenings', 'summer', 'porch'],
+            prompt:
+              '"A front porch in summer, right when the evening starts to cool down. Neighbors used to walk by and stop to chat — everyone knew everyone. That gentle squeak of a porch swing. It\'s a peaceful sound."',
+          },
+        ],
+        songs: [
+          {
+            id: 's1',
+            title: 'Take Me Home, Country Roads',
+            artist: 'John Denver',
+            audioUrl: null,
+            memory:
+              "Dad sang this on every road trip. Mom joined in by the second verse pretending she didn't want to.",
+            tags: ['country', 'drives', 'Dad', '1970s'],
+          },
+          {
+            id: 's2',
+            title: 'You Are My Sunshine',
+            artist: 'Jimmie Davis',
+            audioUrl: null,
+            memory:
+              'Mom sang this at bedtime to all four kids. She still hums it when stressed.',
+            tags: ['lullaby', 'Mom', 'comfort', 'bedtime'],
+          },
+          {
+            id: 's3',
+            title: 'Moon River',
+            artist: 'Andy Williams',
+            audioUrl: null,
+            memory:
+              'Their wedding song. Dad still gets emotional when he hears it.',
+            tags: ['wedding', 'romantic', '1960s', 'slow'],
+          },
+          {
+            id: 's4',
+            title: 'Que Sera Sera',
+            artist: 'Doris Day',
+            audioUrl: null,
+            memory:
+              "Grandma's favorite. Mom put it on when things got hard — it meant everything will be fine.",
+            tags: ['comfort', 'Grandma', '1950s', 'hopeful'],
+          },
+        ],
+        currentSparkId: 'p3',
+        editingPhotoId: null,
+        editingSongId: null,
+        audioEl: null,
+      }
+
+      // ===== View switching =====
+      function show(viewId) {
+        document
+          .querySelectorAll('.view')
+          .forEach(v => v.classList.remove('active'))
+        document.getElementById(viewId).classList.add('active')
+        window.scrollTo(0, 0)
+        if (viewId === 'photos') renderPhotoGrid()
+        if (viewId === 'songs') renderSongList()
+      }
+      function showMain() {
+        renderMainSpark()
+        show('main')
+      }
+      function backToMain() {
+        saveAdmin(true)
+        show('main')
+      }
+      function openSettings() {
+        if (state.role === 'family') show('admin')
+        else show('cg-settings')
+      }
+
+      // ===== Role switching =====
+      function switchRole(role) {
+        state.role = role
+        document
+          .getElementById('btn-role-family')
+          .classList.toggle('active', role === 'family')
+        document
+          .getElementById('btn-role-caregiver')
+          .classList.toggle('active', role === 'caregiver')
+        document.getElementById('splashUser').textContent =
+          role === 'family' ? state.familyName : state.caregiverName
+        document.getElementById('roleBadge').textContent =
+          role === 'family' ? 'Family view' : 'Caregiver view'
+        document
+          .getElementById('previewNotice')
+          .classList.toggle('show', role === 'family')
+        document
+          .getElementById('feedbackRow')
+          .classList.toggle('show', role === 'caregiver')
+        resetFeedback()
+        show('splash')
+      }
+
+      // ===== Main spark rendering =====
+      function photoVisual(photo) {
+        if (photo.illustration) return photo.illustration
+        if (photo.url)
+          return `<img src="${photo.url}" alt="${photo.title || ''}">`
+        return `<div class="photo-tile-placeholder">${photo.title || 'Untitled'}</div>`
+      }
+
+      function renderMainSpark() {
+        const photo =
+          state.photos.find(p => p.id === state.currentSparkId) ||
+          state.photos[0]
+        const song = state.songs[0] // simple pairing for demo
+        const wrap = document.getElementById('sparkImageWrap')
+        wrap.innerHTML = photoVisual(photo)
+        document.getElementById('sparkPrompt').textContent = photo.prompt
+        document.getElementById('songTitle').textContent = song.title
+      }
+
+      function toggleSong(btn) {
+        const iconSvg = btn.querySelector('.song-icon svg')
+        const label = document.getElementById('songLabel')
+        const playing = btn.dataset.playing === 'true'
+        if (playing) {
+          iconSvg.innerHTML = '<path d="M8 5v14l11-7z"/>'
+          label.textContent = "Today's song · tap to play"
+          btn.dataset.playing = 'false'
+          if (state.audioEl) state.audioEl.pause()
+        } else {
+          iconSvg.innerHTML = '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+          label.textContent = 'Playing…'
+          btn.dataset.playing = 'true'
+          const song = state.songs[0]
+          if (song && song.audioUrl) {
+            if (!state.audioEl) state.audioEl = new Audio(song.audioUrl)
+            state.audioEl.play().catch(() => {})
+          }
+        }
+      }
+
+      function tryAgain() {
+        const others = state.photos.filter(p => p.id !== state.currentSparkId)
+        if (others.length === 0) return
+        const pick = others[Math.floor(Math.random() * others.length)]
+        state.currentSparkId = pick.id
+        const song = state.songs[Math.floor(Math.random() * state.songs.length)]
+        document.getElementById('sparkImageWrap').innerHTML = photoVisual(pick)
+        document.getElementById('sparkPrompt').textContent = pick.prompt
+        document.getElementById('songTitle').textContent = song.title
+        resetFeedback()
+      }
+
+      function sendFeedback(kind, btn) {
+        btn.classList.add(kind === 'up' ? 'selected-up' : 'selected-down')
+        const label = document.getElementById('feedbackLabel')
+        label.textContent =
+          kind === 'up'
+            ? 'Thanks — glad it landed.'
+            : 'Thanks for letting us know.'
+        label.style.color = kind === 'up' ? 'var(--success)' : 'var(--warn)'
+        setTimeout(() => {
+          document.getElementById('feedbackBtns').style.display = 'none'
+        }, 300)
+      }
+
+      function resetFeedback() {
+        document
+          .querySelectorAll('.feedback-btn')
+          .forEach(b => b.classList.remove('selected-up', 'selected-down'))
+        const label = document.getElementById('feedbackLabel')
+        label.textContent = 'How did it go?'
+        label.style.color = ''
+        document.getElementById('feedbackBtns').style.display = 'flex'
+      }
+
+      // ===== Photo library =====
+      function renderPhotoGrid() {
+        const grid = document.getElementById('photoGrid')
+        grid.innerHTML = ''
+        state.photos.forEach(p => {
+          const tile = document.createElement('div')
+          tile.className = 'photo-tile'
+          tile.onclick = () => editPhoto(p.id)
+          tile.innerHTML = `
+          ${photoVisual(p)}
+          <div class="photo-tile-label">${p.title}</div>
+        `
+          grid.appendChild(tile)
+        })
+        const add = document.createElement('div')
+        add.className = 'photo-tile-add'
+        add.onclick = () => editPhoto(null)
+        add.innerHTML = `
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Add photo</span>
+      `
+        grid.appendChild(add)
+        document.getElementById('photoCount').textContent =
+          `${state.photos.length} in library`
+      }
+
+      function editPhoto(id) {
+        state.editingPhotoId = id
+        const isNew = !id
+        document.getElementById('photoEditTitle').textContent = isNew
+          ? 'Add photo'
+          : 'Edit photo'
+        document.getElementById('photoDeleteBtn').style.display = isNew
+          ? 'none'
+          : 'block'
+        const wrap = document.getElementById('photoEditPreviewWrap')
+        const tagsWrap = document.getElementById('pe-tags-wrap')
+        tagsWrap.querySelectorAll('.tag-chip').forEach(c => c.remove())
+
+        if (isNew) {
+          wrap.innerHTML = `
+          <label class="upload-box" for="f-new-photo">
+            <div class="upload-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+            <div class="upload-text">Choose a photo</div>
+            <div class="upload-sub">JPG or PNG, any size</div>
+            <input type="file" id="f-new-photo" accept="image/*" onchange="handlePhotoUpload(this)">
+          </label>
+        `
+          document.getElementById('pe-title').value = ''
+          document.getElementById('pe-memory').value = ''
+        } else {
+          const p = state.photos.find(x => x.id === id)
+          wrap.innerHTML = `
+          <div class="edit-photo-preview">${photoVisual(p)}</div>
+          <label class="upload-box" for="f-new-photo" style="margin-bottom: 18px;">
+            <div class="upload-text">Replace photo</div>
+            <input type="file" id="f-new-photo" accept="image/*" onchange="handlePhotoUpload(this)">
+          </label>
+        `
+          document.getElementById('pe-title').value = p.title
+          document.getElementById('pe-memory').value = p.memory
+          p.tags.forEach(t => addTag('pe', t))
+        }
+        show('photo-edit')
+      }
+
+      function handlePhotoUpload(input) {
+        const file = input.files && input.files[0]
+        if (!file) return
+        const url = URL.createObjectURL(file)
+        state._pendingPhotoUrl = url
+        const wrap = document.getElementById('photoEditPreviewWrap')
+        wrap.innerHTML = `
+        <div class="edit-photo-preview"><img src="${url}" alt="Preview"></div>
+        <label class="upload-box" for="f-new-photo" style="margin-bottom: 18px;">
+          <div class="upload-text">Change photo</div>
+          <input type="file" id="f-new-photo" accept="image/*" onchange="handlePhotoUpload(this)">
+        </label>
+      `
+      }
+
+      function savePhoto() {
+        const title = document.getElementById('pe-title').value.trim()
+        const memory = document.getElementById('pe-memory').value.trim()
+        const tags = Array.from(
+          document.querySelectorAll('#pe-tags-wrap .tag-chip'),
+        ).map(c => c.dataset.tag)
+
+        if (!title) {
+          showToast('Add a title')
+          return
+        }
+
+        if (state.editingPhotoId) {
+          const p = state.photos.find(x => x.id === state.editingPhotoId)
+          p.title = title
+          p.memory = memory
+          p.tags = tags
+          if (state._pendingPhotoUrl) {
+            p.url = state._pendingPhotoUrl
+            p.illustration = null
+          }
+        } else {
+          if (!state._pendingPhotoUrl) {
+            showToast('Choose a photo')
+            return
+          }
+          const id = 'p' + Date.now()
+          state.photos.push({
+            id,
+            url: state._pendingPhotoUrl,
+            title,
+            memory,
+            tags,
+            prompt: `"${memory.split('.')[0]}."`,
+          })
+        }
+        state._pendingPhotoUrl = null
+        showToast('Saved')
+        show('photos')
+      }
+
+      function deletePhoto() {
+        if (!state.editingPhotoId) return
+        state.photos = state.photos.filter(p => p.id !== state.editingPhotoId)
+        showToast('Photo deleted')
+        show('photos')
+      }
+
+      // ===== Song library =====
+      function renderSongList() {
+        const list = document.getElementById('songList')
+        list.innerHTML = ''
+        state.songs.forEach(s => {
+          const row = document.createElement('div')
+          row.className = 'song-row'
+          row.onclick = () => editSong(s.id)
+          const tagsText = s.tags.slice(0, 4).join(' · ') || 'No tags'
+          row.innerHTML = `
+          <div class="song-row-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div class="song-row-info">
+            <div class="song-row-title">${s.title}${s.artist ? ' · <span style="color: var(--text-secondary); font-weight:400;">' + s.artist + '</span>' : ''}</div>
+            <div class="song-row-tags">${tagsText}</div>
+          </div>
+          <svg class="song-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        `
+          list.appendChild(row)
+        })
+        document.getElementById('songCount').textContent =
+          `${state.songs.length} in library`
+      }
+
+      function editSong(id) {
+        state.editingSongId = id
+        const isNew = !id
+        document.getElementById('songEditTitle').textContent = isNew
+          ? 'Add song'
+          : 'Edit song'
+        document.getElementById('songDeleteBtn').style.display = isNew
+          ? 'none'
+          : 'block'
+        const tagsWrap = document.getElementById('se-tags-wrap')
+        tagsWrap.querySelectorAll('.tag-chip').forEach(c => c.remove())
+
+        if (isNew) {
+          document.getElementById('se-title').value = ''
+          document.getElementById('se-artist').value = ''
+          document.getElementById('se-memory').value = ''
+          document.getElementById('songUploadText').textContent = 'Choose audio'
+          document.getElementById('songUploadSub').textContent = 'MP3 or M4A'
+          document.getElementById('songEditUpload').classList.remove('has-file')
+        } else {
+          const s = state.songs.find(x => x.id === id)
+          document.getElementById('se-title').value = s.title
+          document.getElementById('se-artist').value = s.artist || ''
+          document.getElementById('se-memory').value = s.memory
+          s.tags.forEach(t => addTag('se', t))
+          if (s.audioUrl) {
+            document.getElementById('songUploadText').textContent =
+              'Audio uploaded'
+            document.getElementById('songUploadSub').textContent =
+              'Tap to replace'
+            document.getElementById('songEditUpload').classList.add('has-file')
+          }
+        }
+        show('song-edit')
+      }
+
+      function handleSongUpload(input) {
+        const file = input.files && input.files[0]
+        if (!file) return
+        const url = URL.createObjectURL(file)
+        state._pendingSongUrl = url
+        document.getElementById('songUploadText').textContent = file.name
+        document.getElementById('songUploadSub').textContent = 'Tap to replace'
+        document.getElementById('songEditUpload').classList.add('has-file')
+      }
+
+      function saveSong() {
+        const title = document.getElementById('se-title').value.trim()
+        const artist = document.getElementById('se-artist').value.trim()
+        const memory = document.getElementById('se-memory').value.trim()
+        const tags = Array.from(
+          document.querySelectorAll('#se-tags-wrap .tag-chip'),
+        ).map(c => c.dataset.tag)
+        if (!title) {
+          showToast('Add a song title')
+          return
+        }
+
+        if (state.editingSongId) {
+          const s = state.songs.find(x => x.id === state.editingSongId)
+          s.title = title
+          s.artist = artist
+          s.memory = memory
+          s.tags = tags
+          if (state._pendingSongUrl) s.audioUrl = state._pendingSongUrl
+        } else {
+          state.songs.push({
+            id: 's' + Date.now(),
+            title,
+            artist,
+            memory,
+            tags,
+            audioUrl: state._pendingSongUrl || null,
+          })
+        }
+        state._pendingSongUrl = null
+        showToast('Saved')
+        show('songs')
+      }
+
+      function deleteSong() {
+        if (!state.editingSongId) return
+        state.songs = state.songs.filter(s => s.id !== state.editingSongId)
+        showToast('Song deleted')
+        show('songs')
+      }
+
+      // ===== Tag chip input =====
+      function addTag(prefix, tag) {
+        tag = tag.trim().toLowerCase()
+        if (!tag) return
+        const wrap = document.getElementById(`${prefix}-tags-wrap`)
+        const existing = Array.from(wrap.querySelectorAll('.tag-chip')).map(
+          c => c.dataset.tag,
+        )
+        if (existing.includes(tag)) return
+        const chip = document.createElement('span')
+        chip.className = 'tag-chip'
+        chip.dataset.tag = tag
+        chip.innerHTML = `${tag}<button onclick="this.parentElement.remove()" aria-label="Remove tag">×</button>`
+        const input = document.getElementById(`${prefix}-tag-input`)
+        wrap.insertBefore(chip, input)
+      }
+      function handleTagKeydown(e, prefix) {
+        if (e.key === 'Enter' || e.key === ',') {
+          e.preventDefault()
+          addTag(prefix, e.target.value)
+          e.target.value = ''
+        } else if (e.key === 'Backspace' && !e.target.value) {
+          const wrap = document.getElementById(`${prefix}-tags-wrap`)
+          const chips = wrap.querySelectorAll('.tag-chip')
+          if (chips.length) chips[chips.length - 1].remove()
+        }
+      }
+
+      // ===== About label live update =====
+      document.getElementById('f-nickname').addEventListener('input', e => {
+        const name = e.target.value.trim() || 'them'
+        document.getElementById('f-about-label').textContent = `About ${name}`
+      })
+
+      // ===== Save admin =====
+      function saveAdmin(silent) {
+        const nickname =
+          document.getElementById('f-nickname').value.trim() || 'Mrs. Chen'
+        state.residentName = nickname
+        document.getElementById('residentAnchor').textContent =
+          `For ${nickname}`
+        document.getElementById('splashName').textContent = nickname
+        if (!silent) {
+          showToast('Saved')
+          setTimeout(() => show('main'), 700)
+        }
+      }
+
+      // ===== Care team =====
+      function updateSlotsNote() {
+        const note = document.getElementById('slotsNote')
+        note.textContent = `${state.caregiverCount} of ${state.caregiverMax} caregiver slots used`
+        document.getElementById('inviteBtn').disabled =
+          state.caregiverCount >= state.caregiverMax
+      }
+      function removeCaregiver(btn) {
+        const row = btn.closest('.caregiver-row')
+        row.style.transition = 'opacity 0.2s'
+        row.style.opacity = '0'
+        setTimeout(() => {
+          row.remove()
+          state.caregiverCount--
+          updateSlotsNote()
+        }, 200)
+      }
+      function toggleInviteForm() {
+        const form = document.getElementById('inviteForm')
+        form.classList.toggle('show')
+        if (!form.classList.contains('show')) {
+          ;['inv-name', 'inv-email', 'inv-role'].forEach(
+            id => (document.getElementById(id).value = ''),
+          )
+        }
+      }
+      function sendInvite() {
+        const name = document.getElementById('inv-name').value.trim()
+        const contact = document.getElementById('inv-email').value.trim()
+        const role =
+          document.getElementById('inv-role').value.trim() || 'Caregiver'
+        if (!name || !contact) {
+          showToast('Add a name and contact')
+          return
+        }
+        const initials = name
+          .split(/\s+/)
+          .map(s => s[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase()
+        const colorNum = (state.caregiverCount % 5) + 1
+        const list = document.getElementById('caregiverList')
+        const row = document.createElement('div')
+        row.className = 'caregiver-row'
+        row.innerHTML = `
+        <div class="caregiver-avatar c${colorNum}">${initials}</div>
+        <div class="caregiver-info">
+          <div class="caregiver-name">${name}</div>
+          <div class="caregiver-meta">${role} · <span class="status-pending">Invite pending</span></div>
+        </div>
+        <button class="caregiver-remove" onclick="removeCaregiver(this)" aria-label="Remove">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      `
+        list.appendChild(row)
+        state.caregiverCount++
+        updateSlotsNote()
+        toggleInviteForm()
+        showToast('Invite sent')
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast')
+        toast.textContent = message
+        toast.classList.add('show')
+        setTimeout(() => toast.classList.remove('show'), 1800)
+      }
+
+      // ===== Init =====
+      const today = new Date()
+      const days = [
+        'Sunday',
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+      ]
+      const months = [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ]
+      document.getElementById('dayName').textContent = days[today.getDay()]
+      document.getElementById('dateFull').textContent =
+        `${months[today.getMonth()]} ${today.getDate()}, ${today.getFullYear()}`
+      updateSlotsNote()
+      renderMainSpark()
+    </script>
+  </body>
+</html>
